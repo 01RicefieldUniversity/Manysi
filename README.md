@@ -6,12 +6,13 @@ Kezdő manysi (vogul) nyelvlecke magyar anyanyelvűeknek. Böngészőben fut, te
 
 - **Cirill ábécé gyakorló** – 50 betűkártya hat csoportban (ismerős betűk, hamis barátok, új betűk, a manysi írás sajátosságai, betűkapcsolatok, jövevényszavak betűi), mindegyik magyaros átírással, kiejtési megjegyzéssel és példaszóval.
 - **Négyféle feladat**, tízkérdéses körökben: betű → hang, hang → betű, szóolvasás, szókirakó.
+- **2. lecke: rokon szavak** – 33 igazolt manysi–magyar szópár négy témában, a fő hangmegfelelésekkel és kétféle feladattal.
 - **Kiejtés és átírás** – az átírás táblázata, buktatók, és hivatkozások oda, ahol manysi beszéd hallgatható. Felolvasás a programban nincs.
 - **Források** – honnan származnak a szavak, és mennyire megbízhatók.
 - **Animált háttér** – magyar fiú sólyommal és manysi lány rénszarvassal; hóesés, a nappal estébe fordul.
 - A haladás a böngészőben tárolódik.
 
-A további leckék (rokon szavak, számok, névmások és kettes szám, család, igék, természet, párbeszéd) a kezdőlapon „készül” jelzéssel szerepelnek.
+A további leckék (számok, névmások és kettes szám, család, igék, természet, párbeszéd) a kezdőlapon „hamarosan” jelzéssel szerepelnek.
 
 ## Használat
 
@@ -46,6 +47,7 @@ A gyakorlófeladatok csak olyan szót használnak, amelynél a szólista „lega
 
 - [Northern Mansi – Hungarian dictionary](https://github.com/giellalt/dict-mns-hun), GiellaLT / UiT, CC BY 4.0.
 - Dellert, J. és mtsai (2020): [NorthEuraLex 0.9](http://www.northeuralex.org), CC BY 4.0.
+- [UraLex](https://github.com/lexibank/uralex), uráli alapszókincs-adatbázis, CC BY 4.0 – a rokon szavak igazolásához.
 - Gugán Katalin (főszerk.): *Hanti hadak, manysi mesék: kalauz legközelebbi nyelvrokonainkhoz.*
 - Wikipédia: *Northern Mansi*, *Mansi alphabets* (CC BY-SA).
 

@@ -105,6 +105,7 @@
     if (p === '' || p === 'leckek') return show(home(), 'home', 'home');
     if (p === 'abece') return show(abece(), 'abece');
     if ((m = p.match(/^abece-([a-z]+)$/)) && groupById(m[1])) return show(group(groupById(m[1])), 'abece');
+    if (p === 'rokon') return show(rokon(), 'home');
     if (p === 'gyakorlas') return show(setup(), 'abece');
     if (p === 'kiejtes') return show(kiejtes(), 'kiejtes');
     if (p === 'forrasok') return show(forrasok(), 'forrasok');
@@ -122,12 +123,12 @@
   function home() {
     var list = h('ol', { class: 'lessons' }, D.leckek.map(function (l) {
       var inner = [h('span', null, h('b', null, l[0]), mns(l[1], 'span', 'ex')),
-        h('span', { class: 'badge' + (l[2] ? ' on' : '') }, l[2] ? 'elérhető' : 'készül')];
+        h('span', { class: 'badge' + (l[2] ? ' on' : '') }, l[2] ? 'elérhető' : 'hamarosan')];
       return h('li', null, l[2] ? h('a', { class: 'lesson', href: l[2] }, inner) : h('div', { class: 'lesson' }, inner));
     }));
     var card = h('section', { class: 'card', id: 'lecke-lista' },
       h('h2', null, 'Leckék'),
-      h('p', { class: 'muted small' }, 'A manysi a magyar egyik legközelebbi rokon nyelve; Nyugat-Szibériában, az Ob mentén beszélik. Az első lecke az írást tanítja meg, a többi ezután készül el.'),
+      h('p', { class: 'muted small' }, 'A manysi a magyar egyik legközelebbi rokon nyelve; Nyugat-Szibériában, az Ob mentén beszélik. Az elérhető leckéket bármilyen sorrendben megnyithatod: ha már ismered a cirill betűket, kezdheted a másodikkal. A „hamarosan” jelzésűek még nem készültek el.'),
       list);
     return h('div', { class: 'stack' },
       h('section', { class: 'hero' },
@@ -138,6 +139,43 @@
           h('a', { class: 'btn', href: '#abece' }, 'Cirill ábécé →'),
           h('button', { class: 'btn ghost', type: 'button', onclick: function () { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 'Leckék ↓'))),
       card);
+  }
+
+  /* ================= 2. lecke: rokon szavak ================= */
+  var ROKON = [];
+  D.rokon.forEach(function (g) { g.words.forEach(function (w) { ROKON.push({ cyr: w[0], tr: w[1], hu: w[2], rok: w[3], note: w[4] }); }); });
+  var ROKON_MODES = [
+    { id: 'rokon-hu', title: 'Manysi → magyar', d: 'Manysi szót látsz, kiválasztod a magyar rokonát.' },
+    { id: 'rokon-mns', title: 'Magyar → manysi', d: 'Magyar szót látsz, kiválasztod a manysi rokonát.' }
+  ];
+  function rokon() {
+    return h('div', { class: 'stack' },
+      h('section', { class: 'card' },
+        h('a', { class: 'back', href: '#leckek' }, '← Leckék'),
+        h('h1', null, '2. Rokon szavak'),
+        h('p', null, 'Ezek a manysi szavak ugyanabból az ősi szóból származnak, mint a magyar párjuk. Nem kölcsönzések: a két nyelv közös örökségei. A cirill alak mellett ott az átírás, így betűismeret nélkül is haladhatsz.')),
+      h('section', { class: 'card' },
+        h('h2', null, 'Négy szabály, ami segít felismerni őket'),
+        h('ul', { class: 'list' }, D.szabalyok.map(function (r) {
+          return h('li', null, h('b', null, r[0]), ' (' + r[2] + '): ', mns(r[1]));
+        })),
+        h('p', { class: 'muted small' }, 'Bal oldalon a mai manysi hang áll, jobb oldalon a magyar megfelelője. A nyíl nem azt jelenti, hogy a magyar a manysiból alakult ki.')),
+      D.rokon.map(function (g) {
+        return h('section', { class: 'card' }, h('h2', null, g.title),
+          h('ul', { class: 'pairs' }, g.words.map(function (w) {
+            return h('li', null,
+              h('span', null, mns(w[0], 'b'), h('i', null, w[1])),
+              h('span', null, h('b', null, w[3]), w[2] !== w[3] && h('small', null, 'jelentése: ' + w[2]), w[4] && h('small', null, w[4])));
+          })));
+      }),
+      h('section', { class: 'card' },
+        h('h2', null, 'Gyakorlás'),
+        h('ul', { class: 'modes' }, ROKON_MODES.map(function (m) {
+          var b = state.best[m.id];
+          return h('li', null, h('button', { class: 'mode', type: 'button', onclick: function () { startQuiz(m.id, []); } },
+            h('b', null, m.title), h('span', { class: 'd' }, m.d),
+            typeof b === 'number' && h('span', { class: 'best' }, 'legjobb: ' + b + ' / 10')));
+        }))));
   }
 
   /* ================= ábécé: csoportok ================= */
@@ -239,18 +277,19 @@
   function startQuiz(mode, scope) {
     var pool = ALL.filter(function (l) { return scope.indexOf(l.g) >= 0; });
     var wf = wordsFor(scope), wordMode = mode === 'olvasas' || mode === 'kirako';
-    var items = take(wordMode ? wf.list : pool, N);
-    var i = 0, good = 0, title = MODES.filter(function (m) { return m.id === mode; })[0].title;
+    var rk = mode.indexOf('rokon-') === 0, home2 = rk ? '#rokon' : '#gyakorlas';
+    var items = take(rk ? ROKON : wordMode ? wf.list : pool, N);
+    var i = 0, good = 0, title = MODES.concat(ROKON_MODES).filter(function (m) { return m.id === mode; })[0].title;
 
     var bar = h('i'), cnt = h('span', { class: 'cnt' });
     var body = h('div', { class: 'stack' });
     var root = h('div', { class: 'stack' },
       h('section', { class: 'card' },
         h('div', { class: 'qbar' },
-          nav('#gyakorlas', 'back x', '✕', 'Kilépés a gyakorlásból'),
+          nav(home2, 'back x', '✕', 'Kilépés a gyakorlásból'),
           h('span', { class: 'prog' }, bar), cnt),
         body));
-    show(root, 'abece', 'quiz');
+    show(root, rk ? 'home' : 'abece', 'quiz');
 
     function next() {
       if (i >= N) return finish();
@@ -276,7 +315,18 @@
     /* --- négy válaszlehetőség --- */
     function choice(it) {
       var ask, prompt, right, opts, cyrOpts = false;
-      if (mode === 'betu-hang') {
+      if (rk) {
+        var toHu = mode === 'rokon-hu', f = function (w) { return toHu ? w.rok : w.cyr; };
+        ask = toHu ? 'Melyik magyar szó a rokona?' : 'Melyik manysi szó a rokona?';
+        prompt = toHu ? h('div', null, mns(it.cyr, 'p', 'prompt word'), h('p', { class: 'ask' }, it.tr)) : h('p', { class: 'prompt lat' }, it.rok);
+        right = f(it); cyrOpts = !toHu;
+        /* az azonos alakú szavak (fej–fog, hét–száz) nem kerülhetnek egymás mellé */
+        var used = [it];
+        shuffle(ROKON).forEach(function (w) {
+          if (used.length < 4 && used.every(function (u) { return u.cyr !== w.cyr; })) used.push(w);
+        });
+        opts = used.map(f);
+      } else if (mode === 'betu-hang') {
         ask = 'Hogyan hangzik ez a betű?'; prompt = mns(it.up === it.lo ? it.lo : it.up + ' ' + it.lo, 'p', 'prompt');
         right = it.t;
         opts = distract(it, function (l) { return l.t; });
@@ -294,7 +344,7 @@
       opts = shuffle(opts);
       var buttons = opts.map(function (o, k) {
         return h('button', { class: 'opt' + (cyrOpts ? ' cyr' : '') + (o.length > 9 ? ' long' : ''), type: 'button', lang: cyrOpts ? 'mns' : null,
-          onclick: function () { answer(k); } }, o);
+          onclick: function () { answer(k); } }, o, rk && cyrOpts && h('small', { lang: 'hu' }, ROKON.filter(function (w) { return w.cyr === o; })[0].tr));
       });
       function answer(k) {
         if (buttons[0].disabled) return;
@@ -302,7 +352,10 @@
         buttons.forEach(function (b, j) { b.disabled = true; if (opts[j] === right) b.classList.add('ok'); });
         if (!ok) buttons[k].classList.add('bad');
         var text, extra;
-        if (mode === 'olvasas') { text = [mns(it.cyr, 'b'), ' = ' + it.tr + ' – jelentése: ' + it.hu + '.']; }
+        if (rk) {
+          text = [mns(it.cyr, 'b'), ' (' + it.tr + ') – ' + it.rok + '.'];
+          extra = (it.hu !== it.rok ? 'Jelentése: ' + it.hu + '. ' : '') + it.note;
+        } else if (mode === 'olvasas') { text = [mns(it.cyr, 'b'), ' = ' + it.tr + ' – jelentése: ' + it.hu + '.']; }
         else {
           text = [mns(it.up + ' ' + it.lo, 'b'), ' = ' + it.t + '. '];
           extra = it.note + (it.ex ? ' Például: ' + it.ex[0] + ' (' + it.ex[1] + ') – ' + it.ex[2] + '.' : '');
@@ -375,7 +428,7 @@
       if (!(state.best[mode] >= good)) { state.best[mode] = good; save(); }
       var msg = good === N ? 'Hibátlan! Jöhet a következő csoport vagy egy nehezebb feladat.'
         : good >= 7 ? 'Szép munka. Még egy kör, és biztosan megy.'
-        : 'Nézd át újra a betűkártyákat, aztán próbáld meg még egyszer.';
+        : 'Nézd át újra a ' + (rk ? 'szópárokat' : 'betűkártyákat') + ', aztán próbáld meg még egyszer.';
       body.textContent = '';
       bar.style.width = '100%'; cnt.textContent = title;
       body.appendChild(h('div', { class: 'score' },
@@ -383,8 +436,8 @@
         wordMode && wf.all && h('p', { class: 'muted small' }, 'A kiválasztott betűkből még kevés szó rakható ki, ezért a teljes szókészletből kérdeztem.')));
       body.appendChild(h('div', { class: 'row' },
         h('button', { class: 'btn', type: 'button', onclick: function () { startQuiz(mode, scope); } }, 'Még egy kör'),
-        nav('#gyakorlas', 'btn ghost', 'Másik feladat'),
-        nav('#abece', 'btn ghost', 'Betűkártyák')));
+        nav(home2, 'btn ghost', rk ? 'Szópárok' : 'Másik feladat'),
+        rk ? nav('#leckek', 'btn ghost', 'Leckék') : nav('#abece', 'btn ghost', 'Betűkártyák')));
     }
 
     next();
@@ -427,6 +480,7 @@
         h('ul', { class: 'list' },
           h('li', null, ext('https://github.com/giellalt/dict-mns-hun', 'Northern Mansi – Hungarian dictionary'), ', GiellaLT / UiT, CC BY 4.0.'),
           h('li', null, 'Dellert, J. és mtsai (2020): ', ext('http://www.northeuralex.org', 'NorthEuraLex 0.9'), ', CC BY 4.0.'),
+          h('li', null, 'A rokon szavak igazolása: ', ext('https://github.com/lexibank/uralex', 'UraLex'), ' uráli alapszókincs-adatbázis (CC BY 4.0), a ',  mns('лув, ня̄л, тӯя, во̄й'), ' szavaknál a Wiktionary (CC BY-SA).'),
           h('li', null, 'Gugán Katalin (főszerk.): ', ext('https://store.nytud.hun-ren.hu/wp-content/uploads/2024/07/Hanti_hadak.pdf', 'Hanti hadak, manysi mesék'), ' – kalauz legközelebbi nyelvrokonainkhoz.'),
           h('li', null, ext('https://en.wikipedia.org/wiki/Mansi_alphabets', 'Wikipédia: Mansi alphabets'), ' és ', ext('https://en.wikipedia.org/wiki/Northern_Mansi', 'Northern Mansi'), ' (CC BY-SA) – ábécé, köszönések.'))),
       h('section', { class: 'card' },

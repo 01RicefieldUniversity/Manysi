@@ -91,7 +91,7 @@ Buktató: и előtt az л, н, с, т lágysága az írásból nem látszik ([EK
 2. **сь vagy щ.** 9 sorban (7 szó, 2 kifejezés) az egyik forrás сь-t, a másik щ-t ír (ся̄нь / ща̄нь 'anya'). Az 1979-es norma a сь; a Giella-szótár és a Wikipédián közölt köszönések elsődleges alakja щ. A Wiktionary a ма̄ньщи alakot felső-lozvai, a ма̄ньси-t szoszvai alakként adja meg. A szólistában a щ a címszó, a сь a megjegyzésben áll. Ezt el kell dönteni.
 3. **Hiba a Giella-szótárban.** Az -лы végű igék címszava -ты végűként szerepel (о̄ты 'él, van' a helyes о̄лы helyett; a szótárban 5 331 ige végződik -ты-re és csak 5 -лы-re). Négy igénket érinti: о̄луӈкве, хӯлуӈкве, ӯнлуӈкве, пилуӈкве. Ezeknél a NorthEuraLex főnévi igenévi alakja a mérvadó.
 4. **A két szólista nem teljesen független.** Mindkettő Rombangyejeva szótáraira megy vissza, tehát az egyezésük átvételi hibát kizár, a közös forrás hibáját nem.
-5. **Rokon szavak.** 49 szónál jelöltem magyar rokon szót. Ebből 14 szerepel a begyűjtött forrásokban (a számnevek 2–8, 20, 100; kéz, szív, jég, hal, eb). A másik 35 (például szem, fül, nyelv, víz, ház, megy, eszik) tankönyvi példa, de itt még nincs forráshoz kötve: „ellenőrizendő" jelzést kapott, az Uralonetben kell megnézni.
+5. **Rokon szavak.** 49 szónál jelöltem magyar rokon szót. Ebből 34 igazolt: 14 a korábbi forrásokból, 16 az [UraLex](https://github.com/lexibank/uralex) adatbázisból (CC BY 4.0), 4 a Wiktionary etimológiáiból (ló, nyíl, tavasz, vaj). A maradék 15 (például ház, falu, lúd, hattyú) „ellenőrizendő”, ezért a 2. leckében nem szerepel.
 6. **Köszönések.** A hét kifejezés egyetlen forrásból (Wikipédia) származik.
 7. **Homonimák.** ат 'öt' és 'nem'; са̄т 'hét' és 'száz'; хо̄т 'hat' és 'hol?'. A leckékben ezt külön érdemes megmutatni.
 

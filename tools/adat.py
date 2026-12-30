@@ -108,9 +108,39 @@ ATIRAS = [
  ["й", "j", "mint a magyar j"],
 ]
 
+def R(word, rokon, note="", hu=None):
+    """Rokon szó: csak a szólistában „megerősítve” jelzésű párból."""
+    r = BY[NFC(word)]
+    assert r["rokonság státusza"] == "megerősítve", word
+    return [NFC(word), r["átírás (tervezet)"], hu or r["magyar"].split(";")[0].split("(")[0].strip(), rokon, note]
+
+ROKON = [
+ {"title": "Az emberi test", "words": [
+    R("сам", "szem"), R("паль", "fül", "Szó eleji п – f."), R("не̄лум", "nyelv", "A nyelv mint testrész."),
+    R("пуӈк", "fej"), R("пуӈк", "fog", "Ugyanúgy hangzik, mint a ’fej’, de másik szó.", "fog"),
+    R("ка̄т", "kéz", "Szóvégi т – z."), R("сым", "szív"), R("ма̄йт", "máj")]},
+ {"title": "Természet, állatok, eszközök", "words": [
+    R("вит", "víz", "Szóvégi т – z."), R("я̄ӈк", "jég", "Az ӈк helyén a magyarban g áll."), R("хӯл", "hal", "Szó eleji х – h."),
+    R("а̄мп", "eb", "Az мп helyén a magyarban b áll."), R("лув", "ló", "Tárgyesetben a magyarban is előjön a v: lovat."),
+    R("ня̄л", "nyíl"), R("тӯя", "tavasz"), R("во̄й", "vaj", "A manysi szó zsírt is jelent.")]},
+ {"title": "Ember, igék, tulajdonságok", "words": [
+    R("нэ̄", "nő"), R("нам", "név"), R("ӯлум", "álom"), R("минуӈкве", "megy", "Az -уӈкве a főnévi igenév végződése: ’menni’."),
+    R("тэ̄ӈкве", "eszik"), R("аюӈкве", "iszik"), R("пилуӈкве", "fél", "Szó eleji п – f."), R("ёмас", "jó"),
+    R("хоса", "hosszú", "Szó eleji х – h."), R("вы̄гыр", "vörös", "A manysi szó a vér szavunkkal is összefügg.")]},
+ {"title": "Számok", "words": [
+    R("китыг", "kettő", "Jelzőként кит – két."), R("хӯрум", "három", "Szó eleji х – h."), R("нила", "négy"),
+    R("ат", "öt"), R("хо̄т", "hat", "Szó eleji х – h."), R("са̄т", "hét"), R("са̄т", "száz", "Ugyanúgy hangzik, mint a ’hét’. Szóvégi т – z.", "száz")]},
+]
+SZABALYOK = [
+ ["х → h", "хӯл – hal, хӯрум – három, хоса – hosszú", "mély magánhangzó előtt, szó elején"],
+ ["п → f", "паль – fül, пуӈк – fej, пилуӈкве – fél", "szó elején"],
+ ["т → z", "ка̄т – kéz, вит – víz, са̄т – száz", "szó végén, magánhangzó után"],
+ ["мп, ӈк → b, g", "а̄мп – eb, я̄ӈк – jég, пуӈк – fog", "a magyarból eltűnt az orrhang"],
+]
+
 LECKEK = [
  ["Cirill ábécé", "A manysi írás betűi, hat lépésben", "#abece"],
- ["Rokon szavak", "хӯл – hal, ка̄т – kéz, вит – víz", None],
+ ["Rokon szavak", "хӯл – hal, ка̄т – kéz, вит – víz", "#rokon"],
  ["Számok 1–10", "хӯрум, нила, ат, хо̄т…", None],
  ["Én, te, ő – és a kettes szám", "ам, наӈ, тав; ме̄н = mi ketten", None],
  ["Család és birtoklás", "ща̄нь, а̄щ, пыг, а̄ги", None],
@@ -119,7 +149,7 @@ LECKEK = [
  ["Párbeszéd és kultúra", "Паща о̄лэн! Наӈ намын ма̄ныр?", None],
 ]
 
-data = {"groups": GROUPS, "words": WORDS, "atiras": ATIRAS, "leckek": LECKEK}
+data = {"groups": GROUPS, "words": WORDS, "atiras": ATIRAS, "leckek": LECKEK, "rokon": ROKON, "szabalyok": SZABALYOK}
 out = ("/* Generált fájl: tools/adat.py állítja elő az adatok/manysi-alapszokincs.csv-ből. Ne kézzel szerkeszd. */\n"
        "window.MANYSI = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
 (ROOT / "js" / "data.js").write_text(out, encoding="utf-8")
