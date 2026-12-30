@@ -95,6 +95,8 @@ Buktató: и előtt az л, н, с, т lágysága az írásból nem látszik ([EK
 6. **Köszönések.** A hét kifejezés egyetlen forrásból (Wikipédia) származik.
 7. **Homonimák.** ат 'öt' és 'nem'; са̄т 'hét' és 'száz'; хо̄т 'hat' és 'hol?'. A leckékben ezt külön érdemes megmutatni.
 
+8. **Leckék ragozott alakjai.** A кол, а̄мп, са̄лы, э̄ква, ха̄п, сунсуӈкве és тэ̄ӈкве alakjai a [GiellaLT lang-mns](https://github.com/giellalt/lang-mns) ellenőrző tábláiból, a рӯпитаӈкве alakjai a Wikipédiából valók. A „Тав ёмас хум” és a „Холытан ма̄н ӯсн ат минэ̄в” mondat a *Hanti hadak*-ban latin betűs; a cirill átírás a miénk.
+
 ## 8. Kérdések szakértőnek
 
 - A vitás hosszúságok: хо̄т / хот 'hat', хус / хӯс 'húsz', ма̄н / ман 'mi', йӣв / йив 'fa', лув / лӯв 'ló' és a szólista többi megjelölt sora.

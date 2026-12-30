@@ -138,18 +138,129 @@ SZABALYOK = [
  ["мп, ӈк → b, g", "а̄мп – eb, я̄ӈк – jég, пуӈк – fog", "a magyarból eltűnt az orrhang"],
 ]
 
+
+# ------------------------------------------------------------------ 3–8. lecke
+MAC = "\u0304"
+# Magyaros átírás (lásd adatok/manysi-forrasok.md, 6. pont)
+PAL={'л':'ly','н':'ny','т':'ty','с':'szj'}
+CON={'б':'b','в':'w','г':'g','д':'d','ж':'zs','з':'z','й':'j','к':'k','л':'l','м':'m','н':'n','ӈ':'ng','п':'p','р':'r','с':'sz','т':'t','ф':'f','х':'h','ц':'c','ч':'cs','ш':'s','щ':'szj'}
+PLAIN={'а':('a','á'),'о':('o','ó'),'у':('u','ú'),'и':('i','í'),'э':('e','é')}
+IOT={'я':('a','á'),'ю':('u','ú'),'ё':('o','ó'),'е':('e','é')}
+def translit(word):
+    d=NFC(word.lower()).replace('ӣ','и'+MAC).replace('ӯ','у'+MAC); out=[]; i=0; seen=False; prev=''
+    chars=[]
+    while i<len(d):
+        ch=d[i]; lng=(i+1<len(d) and d[i+1]==MAC); chars.append((ch,lng)); i+=2 if lng else 1
+    n=len(chars); j=0
+    while j<n:
+        ch,lng=chars[j]; nxt=chars[j+1][0] if j+1<n else ''
+        if ch in ' -': out.append(ch); seen=False; prev=''; j+=1; continue
+        if ch in CON:
+            if ch in PAL and nxt=='ь': out.append(PAL[ch]); j+=2; prev='c'; continue
+            if ch in PAL and nxt in IOT: out.append(PAL[ch]); prev='pal'; j+=1; continue
+            if ch=='ӈ' and nxt and nxt in 'кх': out.append('n'); prev='c'; j+=1; continue
+            out.append(CON[ch]); prev='c'; j+=1; continue
+        if ch in 'ьъ': prev='sep'; j+=1; continue
+        if ch in PLAIN: out.append(PLAIN[ch][1 if lng else 0]); seen=True; prev='v'; j+=1; continue
+        if ch=='ы': out.append('í' if lng else ('i' if not seen else 'ə')); seen=True; prev='v'; j+=1; continue
+        if ch in IOT:
+            v=IOT[ch][1 if lng else 0]
+            out.append(v if prev in ('pal',) or (prev=='c' and ch=='е') else 'j'+v); seen=True; prev='v'; j+=1; continue
+        out.append(ch); j+=1
+    return ''.join(out)
+
+
+for r in rows:   # az átíró a szólistával egyezzen; a нила az egyetlen kézi kivétel
+    if NFC(r["manysi (cirill)"]) != "нила":
+        assert translit(NFC(r["manysi (cirill)"])).lower() == r["átírás (tervezet)"].lower(), r
+
+def F(cyr, hu, note=""):
+    """Ragozott alak vagy mondat; a cirill alak forrásból való, az átírás gépi."""
+    cyr = NFC(cyr)
+    t = " ".join((lambda x: x[0].upper() + x[1:] if w[0].isupper() else x)(translit(w)) for w in cyr.split(" "))
+    return [cyr, t, hu, note]
+
+def V(word, hu=None, note=""):
+    """Szó a szólistából."""
+    r = next(r for r in rows if NFC(r["manysi (cirill)"]) == NFC(word) and (hu is None or r["magyar"].startswith(hu)))
+    return [NFC(word), r["átírás (tervezet)"], hu or r["magyar"].split(";")[0].split("(")[0].strip(), note]
+
+def N(word, digit, note=""):
+    w = BY.get(NFC(word))
+    return [NFC(word), w["átírás (tervezet)"] if w else translit(NFC(word)), str(digit), note]
+
+def S(title, words, lead="", quiz=True):
+    return {"title": title, "lead": lead, "words": words, "quiz": quiz}
+
+TOBB = [
+ {"id": "szamok", "title": "Számok 1–10", "lead": "A manysi számok többsége a magyar számok rokona. Az 1, a 9 és a 10 neve nem az.", "sections": [
+    S("Egytől tízig", [N("аква", 1, "Főnév előtt: акв."), N("китыг", 2, "Főnév előtt: кит."), N("хӯрум", 3), N("нила", 4), N("ат", 5, "Ugyanígy hangzik a ’nem’ szó is."),
+      N("хо̄т", 6, "Ugyanígy hangzik a ’hol?’ szó is."), N("са̄т", 7, "A 100 neve ugyanez."), N("нёлолов", 8), N("онтолов", 9), N("лов", 10)]),
+    S("Tizenegytől tizenkilencig", [N("аквхуйплов", 11), N("атхуйплов", 15), N("онтоловхуйплов", 19)],
+      "Az egyes szám kerül előre, utána a -хуйплов következik. A magyarban fordítva van: tizen-öt, de ат-хуйплов. A többi ugyanígy képezhető. Más forrás -хойплов alakot ír."),
+    S("Tízesek", [N("хус", 20), N("ва̄т", 30), N("налиман", 40), N("атпан", 50, "A -пан a magyar -ven párja."), N("хо̄тпан", 60), N("са̄тлов", 70), N("нёлса̄т", 80), N("онтырса̄т", 90), N("са̄т", 100, "Pontosítva: яныг са̄т, szó szerint ’nagy száz’.")]),
+ ]},
+ {"id": "nevmasok", "title": "Én, te, ő – és a kettes szám", "lead": "A manysiban három nyelvtani szám van: egyes, kettes és többes. A kettes számot akkor használják, ha pontosan két emberről vagy dologról van szó.", "sections": [
+    S("Személyes névmások", [V("ам", "én"), V("наӈ", "te"), V("тав", "ő"), V("ме̄н", "mi ketten"), V("нэ̄н", "ti ketten"), V("тэ̄н", "ők ketten"),
+      V("ма̄н", "mi (többen)"), V("на̄н", "ti (többen)"), V("та̄н", "ők (többen)")], "A manysi sem tesz különbséget nő és férfi között: a тав mindkettő."),
+    S("Egy, kettő, sok", [F("кол", "ház"), F("колыг", "két ház"), F("колыт", "házak"), F("а̄мп", "kutya"), F("а̄мпыг", "két kutya"), F("а̄мпыт", "kutyák"), F("са̄лы", "rénszarvas"), F("са̄лыиг", "két rénszarvas"), F("са̄лыт", "rénszarvasok")],
+      "A kettes szám végződése -г, a többesé -т. Mássalhangzó után ы kerül eléjük. A manysi -т a magyar -k szerepét tölti be."),
+    S("Mutató és kérdő szavak", [V("ты", "ez"), V("та", "az"), V("хоӈха", "ki?"), V("ма̄ныр", "mi?"), V("хо̄т", "hol?"), V("хоталь", "hová?"), V("манах", "hány?")]),
+ ]},
+ {"id": "csalad", "title": "Család és birtoklás", "lead": "A manysi a birtokost ugyanúgy a szó végén jelöli, mint a magyar: колум = házam.", "sections": [
+    S("Család, emberek", [V("ща̄нь", "anya"), V("а̄щ", "apa"), V("пыг", "fiú"), V("а̄ги", "lány"), V("ня̄врам", "gyerek"), V("каӈк", "báty"), V("а̄пщи", "öcs"), V("увщи", "nővér"),
+      V("э̄ква", "asszony"), V("о̄йка", "férj"), V("хум", "férfi"), V("юрт", "barát"), V("э̄лмхо̄лас", "ember")], "A báty és az öcs a manysiban is két külön szó."),
+    S("Az én házam, a te házad", [F("колум", "házam"), F("колын", "házad"), F("колэ", "háza"), F("колме̄н", "kettőnk háza"), F("колув", "házunk"), F("коланыл", "a házuk")],
+      "Az -ум és a magyar -m, valamint a többes -ув és a magyar -unk ugyanazt a feladatot látja el. Az, hogy ’kettőnk háza’, külön végződést kap."),
+    S("Magánhangzó után rövidebb", [F("са̄лым", "rénszarvasom"), F("са̄лын", "rénszarvasod"), F("са̄лытэ", "rénszarvasa"), F("э̄квам", "feleségem"), F("э̄кван", "feleséged"), F("э̄кватэ", "felesége")],
+      "Ha a szó magánhangzóra végződik, csak -м, -н, -тэ járul hozzá. Az э̄ква birtokos raggal feleséget jelent."),
+ ]},
+ {"id": "igek", "title": "Egyszerű igék", "lead": "A szótári alak végződése -уӈкве vagy -ӈкве; ez a magyar -ni megfelelője. A ragok a személyt jelölik, ahogy a magyarban.", "sections": [
+    S("Alapigék", [V("минуӈкве", "megy"), V("ёхтуӈкве", "megérkezik"), V("о̄луӈкве", "él; van"), V("тэ̄ӈкве", "eszik"), V("аюӈкве", "iszik"), V("хуюӈкве", "alszik"), V("сунсуӈкве", "néz"), V("хӯлуӈкве", "hall"),
+      V("ла̄вуӈкве", "mond"), V("потыртаӈкве", "beszél"), V("миӈкве", "ad"), V("вӣӈкве", "vesz"), V("ва̄руӈкве", "csinál"), V("ӯнлуӈкве", "ül"), V("лю̄люӈкве", "áll"), V("э̄руптаӈкве", "szeret")]),
+    S("Dolgozom, dolgozol…", [F("рӯпитэ̄гум", "dolgozom"), F("рӯпитэ̄гын", "dolgozol"), F("рӯпиты", "dolgozik"), F("рӯпитыме̄н", "ketten dolgozunk"), F("рӯпитэ̄г", "ketten dolgoznak"),
+      F("рӯпитэ̄в", "dolgozunk"), F("рӯпитэгы̄н", "dolgoztok", "Akkor is, ha ketten vagytok."), F("рӯпитэ̄гыт", "dolgoznak")], "A рӯпитаӈкве ’dolgozik’ jelen ideje. A jelen idő jele az -э̄г-."),
+    S("Nézek és nézem", [F("сунсэ̄гум", "nézek"), F("сунсылум", "nézem"), F("сунсэ̄гын", "nézel"), F("сунсылын", "nézed"), F("сунсы", "néz"), F("сунсытэ", "nézi")],
+      "A manysiban is van alanyi és tárgyas ragozás, akárcsak a magyarban. A legtöbb európai nyelvben nincs ilyen különbség."),
+    S("Eszem, ettem", [F("тэ̄гум", "eszem"), F("тэ̄гын", "eszel"), F("тэ̄г", "eszik"), F("тэ̄сум", "ettem"), F("тэ̄сын", "ettél"), F("тэ̄с", "evett")], "A múlt idő jele az -с-."),
+ ]},
+ {"id": "termeszet", "title": "Természet és állatok", "lead": "Az erdő, a folyó és a rénszarvas világa, meg az a három rag, amellyel megmondhatod, hol vagy, hová mész és honnan jössz.", "sections": [
+    S("Táj és időjárás", [V("во̄р", "erdő"), V("я̄", "folyó"), V("тӯр", "tó"), V("йӣв", "fa"), V("а̄хвтас", "kő"), V("на̄й", "tűz"), V("тӯйт", "hó"), V("ракв", "eső"), V("во̄т", "szél"), V("хо̄тал", "nap"), V("э̄тпос", "hold"), V("ма̄", "föld")]),
+    S("Évszakok", [V("тӯя", "tavasz"), V("тув", "nyár"), V("таквс", "ősz"), V("та̄л", "tél", "Évet is jelent.")]),
+    S("Állatok", [V("са̄лы", "rénszarvas"), V("янгуй", "jávorszarvas"), V("во̄рто̄лнут", "medve", "Körülíró név: szó szerint nagyjából ’erdőben élő’."), V("охсар", "róka"), V("со̄выр", "nyúl"), V("лэ̄ӈын", "mókus"), V("лунт", "lúd"), V("хотаӈ", "hattyú"), V("сорт", "csuka")]),
+    S("Hol? Hová? Honnan?", [F("колт", "a házban"), F("колн", "a házba"), F("колныл", "a házból"), F("ха̄пт", "a csónakban"), F("ха̄пн", "a csónakba"), F("ха̄пныл", "a csónakból")],
+      "A -т a hol, a -н a hová, a -ныл a honnan kérdésre felel. Ahol a magyar -ban, -on és -nál között választ, ott a manysinak elég egyetlen rag."),
+ ]},
+ {"id": "parbeszed", "title": "Párbeszéd és kultúra", "lead": "Az eddigi szavakból már összeáll egy rövid beszélgetés.", "sections": [
+    S("Köszönés, bemutatkozás", [F("Паща о̄лэн!", "Szia!", "Egy embernek."), F("Паща о̄лэ̄н!", "Sziasztok!", "Több embernek."), F("Наӈ намын ма̄ныр?", "Mi a neved?"), F("Ам намум …", "A nevem …"),
+      F("Пӯмащипа!", "Köszönöm!"), F("О̄с ёмас ӯлум!", "Viszontlátásra!"), F("Ёмас ӯлум!", "Jó éjszakát!", "Szó szerint: jó álmot. Az ёмас és az ӯлум is rokon a magyar párjával.")]),
+    {"title": "Beszélgetés", "lead": "", "words": [], "quiz": False, "dialog": [
+      ["Anna"] + F("Паща о̄лэн!", "Szia!")[:3], ["Dani"] + F("Паща о̄лэн! Наӈ намын ма̄ныр?", "Szia! Mi a neved?")[:3],
+      ["Anna"] + F("Ам намум Анна. Наӈ намын ма̄ныр?", "A nevem Anna. Neked mi a neved?")[:3], ["Dani"] + F("Ам намум Дани.", "A nevem Dani.")[:3],
+      ["Anna"] + F("Пӯмащипа! О̄с ёмас ӯлум!", "Köszönöm! Viszontlátásra!")[:3]]},
+    S("Rövid mondatok", [F("Тав ёмас хум.", "Ő jó ember.", "A manysi itt sem tesz ki létigét."), F("Холытан ма̄н ӯсн ат минэ̄в.", "Holnap nem megyünk a városba.", "Az ат a tagadószó, közvetlenül az ige előtt áll."),
+      F("А̄мпе хо̄т?", "Hol a kutyája?"), F("Во̄рн минас.", "Az erdőbe ment.")]),
+    {"title": "A manysikról", "lead": "", "words": [], "quiz": False, "points": [
+      "A manysikat régebben voguloknak hívták. A ма̄ньси név és a magyar népnév első fele közös eredetű.",
+      "A 2020–2021-es orosz népszámláláson 2229-en vallották anyanyelvüknek a manysit. Ma már csak az északi változatot beszélik.",
+      "Az egyetlen manysi nyelvű újság a Лӯима̄ сэ̄рипос (’Északi hajnal’), 1989 óta jelenik meg.",
+      "A medve szent állat, ezért nem nevezik nevén, hanem körülírják: во̄рто̄лнут.",
+      "A manysi nyelv kutatásában magyarok is úttörők voltak: Reguly Antal az 1840-es években, Munkácsi Bernát az 1880-as évek végén gyűjtött náluk énekeket és szövegeket."]},
+ ]},
+]
+
 LECKEK = [
  ["Cirill ábécé", "A manysi írás betűi, hat lépésben", "#abece"],
  ["Rokon szavak", "хӯл – hal, ка̄т – kéz, вит – víz", "#rokon"],
- ["Számok 1–10", "хӯрум, нила, ат, хо̄т…", None],
- ["Én, te, ő – és a kettes szám", "ам, наӈ, тав; ме̄н = mi ketten", None],
- ["Család és birtoklás", "ща̄нь, а̄щ, пыг, а̄ги", None],
- ["Egyszerű igék", "минуӈкве, о̄луӈкве, тэ̄ӈкве", None],
- ["Természet és állatok", "во̄р, я̄, са̄лы, лунт", None],
- ["Párbeszéd és kultúra", "Паща о̄лэн! Наӈ намын ма̄ныр?", None],
+ ["Számok 1–10", "хӯрум, нила, ат, хо̄т…", "#szamok"],
+ ["Én, te, ő – és a kettes szám", "ам, наӈ, тав; ме̄н = mi ketten", "#nevmasok"],
+ ["Család és birtoklás", "ща̄нь, а̄щ, пыг, а̄ги", "#csalad"],
+ ["Egyszerű igék", "минуӈкве, о̄луӈкве, тэ̄ӈкве", "#igek"],
+ ["Természet és állatok", "во̄р, я̄, са̄лы, лунт", "#termeszet"],
+ ["Párbeszéd és kultúra", "Паща о̄лэн! Наӈ намын ма̄ныр?", "#parbeszed"],
 ]
 
-data = {"groups": GROUPS, "words": WORDS, "atiras": ATIRAS, "leckek": LECKEK, "rokon": ROKON, "szabalyok": SZABALYOK}
+data = {"groups": GROUPS, "words": WORDS, "atiras": ATIRAS, "leckek": LECKEK, "rokon": ROKON, "szabalyok": SZABALYOK, "tobb": TOBB}
 out = ("/* Generált fájl: tools/adat.py állítja elő az adatok/manysi-alapszokincs.csv-ből. Ne kézzel szerkeszd. */\n"
        "window.MANYSI = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
 (ROOT / "js" / "data.js").write_text(out, encoding="utf-8")

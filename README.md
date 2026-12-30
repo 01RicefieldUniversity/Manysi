@@ -7,12 +7,13 @@ Kezdő manysi (vogul) nyelvlecke magyar anyanyelvűeknek. Böngészőben fut, te
 - **Cirill ábécé gyakorló** – 50 betűkártya hat csoportban (ismerős betűk, hamis barátok, új betűk, a manysi írás sajátosságai, betűkapcsolatok, jövevényszavak betűi), mindegyik magyaros átírással, kiejtési megjegyzéssel és példaszóval.
 - **Négyféle feladat**, tízkérdéses körökben: betű → hang, hang → betű, szóolvasás, szókirakó.
 - **2. lecke: rokon szavak** – 33 igazolt manysi–magyar szópár négy témában, a fő hangmegfelelésekkel és kétféle feladattal.
+- **3–8. lecke** – számok, névmások és kettes szám, család és birtoklás, igék, természet és helyragok, párbeszéd és kultúra; mindegyik kétféle feladattal.
 - **Kiejtés és átírás** – az átírás táblázata, buktatók, és hivatkozások oda, ahol manysi beszéd hallgatható. Felolvasás a programban nincs.
 - **Források** – honnan származnak a szavak, és mennyire megbízhatók.
 - **Animált háttér** – magyar fiú sólyommal és manysi lány rénszarvassal; hóesés, a nappal estébe fordul.
 - A haladás a böngészőben tárolódik.
 
-A további leckék (számok, névmások és kettes szám, család, igék, természet, párbeszéd) a kezdőlapon „hamarosan” jelzéssel szerepelnek.
+Minden lecke szabadon, bármilyen sorrendben megnyitható.
 
 ## Használat
 
@@ -38,16 +39,18 @@ GitHub Pages-en is közzétehető: *Settings → Pages → Deploy from a branch 
 ## Módosítás
 
 - **Új szó:** sor az `adatok/manysi-alapszokincs.csv` fájlba, majd `python3 tools/adat.py`.
+- **Leckék szövege:** a `tools/adat.py`-ban (`ROKON`, `TOBB`).
 - **Betűkártya szövege, példaszava:** a `tools/adat.py` elején, majd ugyanez a parancs.
 - **Háttérrajz:** a `tools/hatter.py`-ban, majd `python3 tools/hatter.py`. Ez az `img/hatter.svg`-t és az `index.html` megfelelő részét is frissíti.
 
-A gyakorlófeladatok csak olyan szót használnak, amelynél a szólista „legalább két forrás egyezik” státuszt ad.
+A cirill gyakorló szavas feladatai csak olyan szót használnak, amelynél a szólista „legalább két forrás egyezik” státuszt ad.
 
 ## Felhasznált anyagok
 
 - [Northern Mansi – Hungarian dictionary](https://github.com/giellalt/dict-mns-hun), GiellaLT / UiT, CC BY 4.0.
 - Dellert, J. és mtsai (2020): [NorthEuraLex 0.9](http://www.northeuralex.org), CC BY 4.0.
 - [UraLex](https://github.com/lexibank/uralex), uráli alapszókincs-adatbázis, CC BY 4.0 – a rokon szavak igazolásához.
+- [GiellaLT lang-mns](https://github.com/giellalt/lang-mns) – a ragozott alakok ellenőrző táblái.
 - Gugán Katalin (főszerk.): *Hanti hadak, manysi mesék: kalauz legközelebbi nyelvrokonainkhoz.*
 - Wikipédia: *Northern Mansi*, *Mansi alphabets* (CC BY-SA).
 
