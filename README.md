@@ -30,6 +30,7 @@ GitHub Pages-en is közzétehető: *Settings → Pages → Deploy from a branch 
 | `js/data.js` | betűk, szavak, átírási táblázat (generált) |
 | `js/app.js` | nézetek és feladatok |
 | `img/hatter.svg` | az animált háttér önálló fájlként (generált) |
+| `img/borito.png`, `img/borito-allo.png` | megosztási borító fekvő és álló formában (`tools/borito.py` állítja elő) |
 | `img/csik-app-logo.svg` | a Csík App logó |
 | `adatok/manysi-alapszokincs.csv` | 156 soros alapszókincs, soronként ellenőrzési státusszal |
 | `adatok/manysi-forrasok.md` | forrásjegyzék, átírási szabályok, nyitott kérdések |
