@@ -19,7 +19,7 @@ Minden lecke szabadon, bármilyen sorrendben megnyitható.
 
 Nyisd meg az `index.html` fájlt egy böngészőben. Internet nem kell hozzá.
 
-GitHub Pages-en is közzétehető: *Settings → Pages → Deploy from a branch → main / (root)*. Privát repónál ehhez fizetős GitHub-csomag kell, vagy a repót nyilvánossá kell tenni.
+Élő változata: <https://csik.app/manysi/> (a `01RicefieldUniversity/weboldal` repó `manysi/` mappájába másolva).
 
 ## Felépítés
 

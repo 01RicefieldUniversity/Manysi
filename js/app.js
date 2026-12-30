@@ -89,9 +89,9 @@
   }
 
   /* ================= nézetváltás ================= */
-  var keyHandler = null, quizOn = false;
+  var keyHandler = null;
   function show(node, tab, kind) {
-    keyHandler = null; quizOn = kind === 'quiz';
+    keyHandler = null;
     view.textContent = '';
     view.appendChild(node);
     document.body.setAttribute('data-view', kind || 'page');
@@ -117,6 +117,8 @@
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
   function nav(hash, cls, label, aria) { return h('button', { class: cls, type: 'button', 'aria-label': aria, onclick: function () { go(hash); } }, label); }
   document.addEventListener('keydown', function (e) {
+    /* a böngésző saját billentyűparancsait (pl. Ctrl+1) nem vesszük válasznak */
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (keyHandler && !document.getElementById('info').open) keyHandler(e);
   });
 
@@ -304,6 +306,7 @@
   function disjoint(a, b) { return a.tok.every(function (t) { return b.tok.indexOf(t) < 0; }); }
   function take(list, n) {
     var out = [];
+    if (!list.length) return out;
     while (out.length < n) out = out.concat(shuffle(list));
     return out.slice(0, n);
   }
@@ -313,6 +316,7 @@
     var wf = wordsFor(scope), wordMode = mode === 'olvasas' || mode === 'kirako';
     var rk = !!les, home2 = rk ? '#' + les.id : '#gyakorlas';
     var items = take(rk ? les.items : wordMode ? wf.list : pool, N);
+    if (!items.length) { go(home2); return; }
     var i = 0, good = 0, title = rk ? 'Kész' : MODES.filter(function (m) { return m.id === mode; })[0].title;
 
     var bar = h('i'), cnt = h('span', { class: 'cnt' });
@@ -460,7 +464,7 @@
     function finish() {
       keyHandler = null;
       if (!(state.best[mode] >= good)) { state.best[mode] = good; save(); }
-      var msg = good === N ? 'Hibátlan! Jöhet a következő csoport vagy egy nehezebb feladat.'
+      var msg = good === N ? (rk ? 'Hibátlan! Jöhet a másik irány vagy a következő lecke.' : 'Hibátlan! Jöhet a következő csoport vagy egy nehezebb feladat.')
         : good >= 7 ? 'Szép munka. Még egy kör, és biztosan megy.'
         : 'Nézd át újra a ' + (rk ? 'szópárokat' : 'betűkártyákat') + ', aztán próbáld meg még egyszer.';
       body.textContent = '';
@@ -539,7 +543,14 @@
     var vh = Math.max(a < 0.8 ? 1140 : a < 1.3 ? 1000 : 900, 570 / a);
     vh = Math.min(vh, 1500);
     var vw = Math.min(vh * a, 2440);
-    scene.setAttribute('viewBox', Math.round(600 - vw / 2) + ' ' + Math.round(800 - vh) + ' ' + Math.round(vw) + ' ' + Math.round(vh));
+    var x0 = 600 - vw / 2, y0 = 800 - vh;
+    scene.setAttribute('viewBox', Math.round(x0) + ' ' + Math.round(y0) + ' ' + Math.round(vw) + ' ' + Math.round(vh));
+    /* ami a kivágáson kívül esik (hópelyhek, csillagok), azt nem animáljuk: telefonon ez a rajz nagyobbik fele */
+    Array.prototype.forEach.call(scene.querySelectorAll('.sc-f,.sc-tw'), function (c) {
+      var x = +c.getAttribute('cx'), y = +c.getAttribute('cy');
+      var out = x < x0 - 70 || x > x0 + vw + 70 || (c.getAttribute('class').indexOf('sc-tw') >= 0 && y < y0 - 10);
+      c.style.display = out ? 'none' : '';
+    });
   }
   fitScene();
   window.addEventListener('resize', fitScene);

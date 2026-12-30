@@ -180,10 +180,10 @@ def F(cyr, hu, note=""):
     t = " ".join((lambda x: x[0].upper() + x[1:] if w[0].isupper() else x)(translit(w)) for w in cyr.split(" "))
     return [cyr, t, hu, note]
 
-def V(word, hu=None, note=""):
-    """Szó a szólistából."""
+def V(word, hu=None, note="", show=None):
+    """Szó a szólistából; a show a leckében megjelenő magyar megfelelő, ha eltér a szólistáétól."""
     r = next(r for r in rows if NFC(r["manysi (cirill)"]) == NFC(word) and (hu is None or r["magyar"].startswith(hu)))
-    return [NFC(word), r["átírás (tervezet)"], hu or r["magyar"].split(";")[0].split("(")[0].strip(), note]
+    return [NFC(word), r["átírás (tervezet)"], show or hu or r["magyar"].split(";")[0].split("(")[0].strip(), note]
 
 def N(word, digit, note=""):
     w = BY.get(NFC(word))
@@ -193,7 +193,7 @@ def S(title, words, lead="", quiz=True):
     return {"title": title, "lead": lead, "words": words, "quiz": quiz}
 
 TOBB = [
- {"id": "szamok", "title": "Számok 1–10", "lead": "A manysi számok többsége a magyar számok rokona. Az 1, a 9 és a 10 neve nem az.", "sections": [
+ {"id": "szamok", "title": "Számok", "lead": "A manysi számok többsége a magyar számok rokona. Az 1, a 9 és a 10 neve nem az.", "sections": [
     S("Egytől tízig", [N("аква", 1, "Főnév előtt: акв."), N("китыг", 2, "Főnév előtt: кит."), N("хӯрум", 3), N("нила", 4), N("ат", 5, "Ugyanígy hangzik a ’nem’ szó is."),
       N("хо̄т", 6, "Ugyanígy hangzik a ’hol?’ szó is."), N("са̄т", 7, "A 100 neve ugyanez."), N("нёлолов", 8), N("онтолов", 9), N("лов", 10)]),
     S("Tizenegytől tizenkilencig", [N("аквхуйплов", 11), N("атхуйплов", 15), N("онтоловхуйплов", 19)],
@@ -216,8 +216,8 @@ TOBB = [
       "Ha a szó magánhangzóra végződik, csak -м, -н, -тэ járul hozzá. Az э̄ква birtokos raggal feleséget jelent."),
  ]},
  {"id": "igek", "title": "Egyszerű igék", "lead": "A szótári alak végződése -уӈкве vagy -ӈкве; ez a magyar -ni megfelelője. A ragok a személyt jelölik, ahogy a magyarban.", "sections": [
-    S("Alapigék", [V("минуӈкве", "megy"), V("ёхтуӈкве", "megérkezik"), V("о̄луӈкве", "él; van"), V("тэ̄ӈкве", "eszik"), V("аюӈкве", "iszik"), V("хуюӈкве", "alszik"), V("сунсуӈкве", "néz"), V("хӯлуӈкве", "hall"),
-      V("ла̄вуӈкве", "mond"), V("потыртаӈкве", "beszél"), V("миӈкве", "ad"), V("вӣӈкве", "vesz"), V("ва̄руӈкве", "csinál"), V("ӯнлуӈкве", "ül"), V("лю̄люӈкве", "áll"), V("э̄руптаӈкве", "szeret")]),
+    S("Alapigék", [V("минуӈкве", "megy", show="menni"), V("ёхтуӈкве", "megérkezik", show="megérkezni"), V("о̄луӈкве", "él; van", show="élni, lenni"), V("тэ̄ӈкве", "eszik", show="enni"), V("аюӈкве", "iszik", show="inni"), V("хуюӈкве", "alszik", show="aludni"), V("сунсуӈкве", "néz", show="nézni"), V("хӯлуӈкве", "hall", show="hallani"),
+      V("ла̄вуӈкве", "mond", show="mondani"), V("потыртаӈкве", "beszél", show="beszélni"), V("миӈкве", "ad", show="adni"), V("вӣӈкве", "vesz", show="venni"), V("ва̄руӈкве", "csinál", show="csinálni"), V("ӯнлуӈкве", "ül", show="ülni"), V("лю̄люӈкве", "áll", show="állni"), V("э̄руптаӈкве", "szeret", show="szeretni")]),
     S("Dolgozom, dolgozol…", [F("рӯпитэ̄гум", "dolgozom"), F("рӯпитэ̄гын", "dolgozol"), F("рӯпиты", "dolgozik"), F("рӯпитыме̄н", "ketten dolgozunk"), F("рӯпитэ̄г", "ketten dolgoznak"),
       F("рӯпитэ̄в", "dolgozunk"), F("рӯпитэгы̄н", "dolgoztok", "Akkor is, ha ketten vagytok."), F("рӯпитэ̄гыт", "dolgoznak")], "A рӯпитаӈкве ’dolgozik’ jelen ideje. A jelen idő jele az -э̄г-."),
     S("Nézek és nézem", [F("сунсэ̄гум", "nézek"), F("сунсылум", "nézem"), F("сунсэ̄гын", "nézel"), F("сунсылын", "nézed"), F("сунсы", "néz"), F("сунсытэ", "nézi")],
@@ -252,7 +252,7 @@ TOBB = [
 LECKEK = [
  ["Cirill ábécé", "A manysi írás betűi, hat lépésben", "#abece"],
  ["Rokon szavak", "хӯл – hal, ка̄т – kéz, вит – víz", "#rokon"],
- ["Számok 1–10", "хӯрум, нила, ат, хо̄т…", "#szamok"],
+ ["Számok", "хӯрум, нила, ат, хо̄т…", "#szamok"],
  ["Én, te, ő – és a kettes szám", "ам, наӈ, тав; ме̄н = mi ketten", "#nevmasok"],
  ["Család és birtoklás", "ща̄нь, а̄щ, пыг, а̄ги", "#csalad"],
  ["Egyszerű igék", "минуӈкве, о̄луӈкве, тэ̄ӈкве", "#igek"],
